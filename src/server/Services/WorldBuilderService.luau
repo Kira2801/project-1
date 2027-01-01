@@ -69,15 +69,15 @@ local function makePart(props: { [string]: any }): Part
 end
 
 local function applyHorrorLighting()
-	Lighting.ClockTime = 0.4
-	Lighting.Brightness = 0.45
-	Lighting.Ambient = Color3.fromRGB(14, 16, 22)
-	Lighting.OutdoorAmbient = Color3.fromRGB(22, 26, 38)
-	Lighting.FogColor = Color3.fromRGB(10, 12, 18)
-	Lighting.FogEnd = 220
-	Lighting.FogStart = 28
+	Lighting.ClockTime = 0.5
+	Lighting.Brightness = 0.9
+	Lighting.Ambient = Color3.fromRGB(18, 22, 30)
+	Lighting.OutdoorAmbient = Color3.fromRGB(40, 48, 68)
+	Lighting.FogColor = Color3.fromRGB(14, 18, 28)
+	Lighting.FogEnd = 240
+	Lighting.FogStart = 36
 	Lighting.GlobalShadows = true
-	Lighting.ExposureCompensation = -0.15
+	Lighting.ExposureCompensation = 0.05
 
 	for _, old in ipairs(Lighting:GetChildren()) do
 		if old.Name:find("Blair") then old:Destroy() end
@@ -752,18 +752,36 @@ function WorldBuilderService.BuildWorld()
 	spawnLoc.CanCollide = false
 	spawnLoc.Parent = mapModel
 
-	-- Live Sanity & Activity Monitor on Back Wall of Van
+	-- Live Sanity & Activity Monitor on Back Wall of Van (Backlit LCD Screen)
 	local monitor = makePart({ Name = "VanMonitor", Parent = van, Position = Vector3.new(0, 6.6, 75.3), Size = Vector3.new(11.6, 5.4, 0.35), Color = Color3.fromRGB(16, 20, 26), Material = Enum.Material.SmoothPlastic })
 	local mGui = Instance.new("SurfaceGui")
 	mGui.Face = Enum.NormalId.Front
-	mGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	mGui.PixelsPerStud = 48
+	mGui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	mGui.CanvasSize = Vector2.new(960, 450)
+	mGui.LightInfluence = 0
+	mGui.Brightness = 1.4
 	mGui.Parent = monitor
 
 	local mFrame = Instance.new("Frame")
 	mFrame.Size = UDim2.fromScale(1, 1)
-	mFrame.BackgroundColor3 = Color3.fromRGB(12, 16, 22)
+	mFrame.BackgroundColor3 = Color3.fromRGB(10, 16, 24)
 	mFrame.Parent = mGui
+	local mStroke = Instance.new("UIStroke")
+	mStroke.Color = Color3.fromRGB(68, 128, 175)
+	mStroke.Thickness = 6
+	mStroke.Parent = mFrame
+
+	-- Twin exterior floodlights mounted on front roof of Van illuminating the haunted house yard
+	for _, fx in ipairs({ -4.5, 4.5 }) do
+		local lamp = makePart({ Name = "VanFloodlight", Parent = van, Position = Vector3.new(fx, 11.4, 52.0), Size = Vector3.new(1.2, 0.7, 0.8), Color = Color3.fromRGB(255, 245, 215), Material = Enum.Material.Neon, CanCollide = false })
+		local spot = Instance.new("SpotLight")
+		spot.Face = Enum.NormalId.Front
+		spot.Range = 55
+		spot.Angle = 72
+		spot.Brightness = 2.0
+		spot.Color = Color3.fromRGB(230, 240, 255)
+		spot.Parent = lamp
+	end
 
 	local function addMonText(name: string, yPos: number, h: number, txt: string, col: Color3, sz: number): TextLabel
 		local l = Instance.new("TextLabel")
@@ -864,11 +882,11 @@ function WorldBuilderService.BuildWorld()
 	local rng = Random.new(1337)
 	for i = 1, 36 do
 		local ang = (i / 36) * math.pi * 2
-		local rad = rng:NextNumber(74, 118)
+		local rad = rng:NextNumber(82, 122)
 		local tx = math.cos(ang) * rad
 		local tz = 12 + math.sin(ang) * rad
-		-- Keep driveway exit clear
-		if not (math.abs(tx) < 22 and tz > 55) then
+		-- Keep front yard, porch view, and driveway cleanly framed!
+		if not (math.abs(tx) < 28 and tz > 22) then
 			if #treeTemplates > 0 then
 				local tmpl = treeTemplates[rng:NextInteger(1, #treeTemplates)]
 				local clone = tmpl:Clone()
