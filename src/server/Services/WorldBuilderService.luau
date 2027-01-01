@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.Config.GameConfig)
 local EquipmentConfig = require(Shared.Config.EquipmentConfig)
+local GraphicsWorldService = require(script.Parent.GraphicsWorldService)
 
 export type RoomData = {
 	Name: string,
@@ -25,6 +26,7 @@ export type RoomData = {
 	UVPrintPart: BasePart,
 	OrbAttachment: Attachment,
 	SLSModel: Model,
+	VolumetricShaft: Folder?,
 }
 
 local WorldBuilderService = {}
@@ -273,6 +275,7 @@ function WorldBuilderService.SetRoomLight(room: RoomData, isLit: boolean)
 	room.PointLight.Enabled = isLit
 	room.LightPart.Color = isLit and Color3.fromRGB(255, 232, 185) or Color3.fromRGB(58, 58, 62)
 	room.LightPart.Material = isLit and Enum.Material.Neon or Enum.Material.SmoothPlastic
+	GraphicsWorldService.SetVolumetricEnabled(room.VolumetricShaft, isLit)
 	local swSound = room.SwitchPart:FindFirstChild("ClickSound") :: Sound?
 	if swSound then
 		swSound.TimePosition = 0
@@ -704,10 +707,12 @@ function WorldBuilderService.BuildWorld()
 				r.PointLight.Enabled = false
 				r.LightPart.Material = Enum.Material.SmoothPlastic
 				r.LightPart.Color = Color3.fromRGB(58, 58, 62)
+				GraphicsWorldService.SetVolumetricEnabled(r.VolumetricShaft, false)
 			elseif r.IsLit then
 				r.PointLight.Enabled = true
 				r.LightPart.Material = Enum.Material.Neon
 				r.LightPart.Color = Color3.fromRGB(255, 232, 185)
+				GraphicsWorldService.SetVolumetricEnabled(r.VolumetricShaft, true)
 			end
 		end
 	end)
@@ -926,6 +931,11 @@ function WorldBuilderService.BuildWorld()
 	amb.Looped = true
 	amb.Playing = true
 	amb.Parent = mapModel
+
+	-- Apply full Realistic Graphics Pipeline (PBR, Procedural Instancing, Planar Mirrors/Puddles, Volumetric Lights, Bloom & Color Grading)
+	GraphicsWorldService.RegisterPBRMaterials()
+	GraphicsWorldService.SetupLightingAndPostFX()
+	GraphicsWorldService.EnhanceWorld(mapModel, WorldBuilderService.RoomList)
 end
 
 return WorldBuilderService
