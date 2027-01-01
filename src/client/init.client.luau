@@ -1,5 +1,13 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Hello = require(Shared:WaitForChild("Hello"))
+--!strict
+-- Blair Paranormal Investigation MVP - Client Bootstrapper
 
-print("[project-1 Client] Started! " .. Hello.greet("Client"))
+local Controllers = script:WaitForChild("Controllers")
+local AtmosphereController = require(Controllers.AtmosphereController)
+local EquipmentController = require(Controllers.EquipmentController)
+local JournalUIController = require(Controllers.JournalUIController)
+
+AtmosphereController.Init()
+EquipmentController.Init()
+JournalUIController.Init()
+
+print("[BLAIR MVP Client] All controllers initialized successfully!")
